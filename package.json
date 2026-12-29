@@ -1,0 +1,27 @@
+{
+  "name": "vigil",
+  "version": "0.1.0",
+  "description": "Personal usage-aware watcher orchestrator agent for Fly.io Sprites. One Sprite automation, unlimited watches, zero keys on disk.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "bin": {
+    "vigil": "./bin/vigil.mjs"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "node --no-warnings=ExperimentalWarning --import tsx src/cli.ts serve",
+    "start": "node --no-warnings=ExperimentalWarning dist/src/cli.js serve",
+    "tick": "node --no-warnings=ExperimentalWarning dist/src/cli.js tick",
+    "mcp": "node --no-warnings=ExperimentalWarning dist/src/cli.js mcp",
+    "typecheck": "tsc --noEmit",
+    "test": "tsc && node --no-warnings=ExperimentalWarning --test dist/test/*.test.js"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
