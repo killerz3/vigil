@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import fs from "node:fs";
 import { promisify } from "node:util";
 import { ConnectorInfo, ConnectorMatch } from "../types.js";
 
@@ -13,6 +14,13 @@ export interface ConnectorSpec {
 }
 
 export const SUPPORTED_CONNECTORS: ConnectorSpec[] = [
+  {
+    provider: "claude",
+    category: "llm",
+    envGatewayKey: "VIGIL_GATEWAY_CLAUDE",
+    envSecretKey: "ANTHROPIC_API_KEY",
+    defaultLocalBaseUrl: "https://api.anthropic.com",
+  },
   {
     provider: "anthropic",
     category: "llm",
@@ -271,8 +279,15 @@ export class ConnectorRegistry {
 
   async resolveBestLlm(preferred?: string | null): Promise<ConnectorInfo | null> {
     const order = preferred
-      ? [preferred.toLowerCase(), "anthropic", "openrouter", "openai", "codex"]
-      : ["anthropic", "openrouter", "openai", "codex"];
+      ? [
+          preferred.toLowerCase(),
+          "claude",
+          "anthropic",
+          "openrouter",
+          "openai",
+          "codex",
+        ]
+      : ["claude", "anthropic", "openrouter", "openai", "codex"];
     const seen = new Set<string>();
     for (const provider of order) {
       if (seen.has(provider)) continue;
@@ -288,7 +303,8 @@ export class ConnectorRegistry {
   isRunningOnSprite(): boolean {
     return (
       this.spriteEnvAvailable === true ||
-      Boolean(process.env.SPRITE_ID || process.env.FLY_SPRITE_ID)
+      Boolean(process.env.SPRITE_ID || process.env.FLY_SPRITE_ID) ||
+      fs.existsSync("/.fly/AGENTS.md")
     );
   }
 }

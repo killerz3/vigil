@@ -316,6 +316,9 @@ test("heuristicCompileWatch parses GitHub, RSS, priority, interval, and Box flag
   assert.equal(rss.sourceType, "rss");
   assert.equal(rss.intervalMinutes, 120);
   assert.equal(rss.priority, "low");
+
+  const hourly = heuristicCompileWatch("Watch superfly/flyctl releases every hour");
+  assert.equal(hourly.intervalMinutes, 60);
 });
 
 test("HTTP server serves dashboard, state, and compile endpoint", async () => {

@@ -67,6 +67,7 @@ function estimateCostUsd(
 ): number {
   // Conservative default rates (USD per 1M tokens)
   const rates: Record<string, { inPerM: number; outPerM: number }> = {
+    claude: { inPerM: 0.8, outPerM: 4.0 },
     anthropic: { inPerM: 0.8, outPerM: 4.0 }, // Haiku-class default
     openai: { inPerM: 0.4, outPerM: 1.6 }, // mini-class default
     codex: { inPerM: 0.4, outPerM: 1.6 },
@@ -113,7 +114,7 @@ export class LlmClient {
       : this.registry.getLocalSecret(provider);
     const maxTokens = params.maxTokens ?? 700;
 
-    if (provider === "anthropic") {
+    if (provider === "anthropic" || provider === "claude") {
       const model =
         process.env.VIGIL_ANTHROPIC_MODEL ?? "claude-3-5-haiku-latest";
       const headers: Record<string, string> = {
@@ -413,8 +414,8 @@ export function heuristicCompileWatch(prompt: string): CreateWatchInput {
   const hrMatch = lower.match(/every\s+(\d+)\s*(h|hr|hour|hours)\b/);
   if (minMatch) intervalMinutes = Number(minMatch[1]);
   else if (hrMatch) intervalMinutes = Number(hrMatch[1]) * 60;
-  else if (/\bdaily\b/.test(lower)) intervalMinutes = 1440;
-  else if (/\bhourly\b/.test(lower)) intervalMinutes = 60;
+  else if (/\bdaily\b|\bevery\s+day\b/.test(lower)) intervalMinutes = 1440;
+  else if (/\bhourly\b|\bevery\s+hour\b/.test(lower)) intervalMinutes = 60;
 
   const boxArchive = /\bbox\b|\barchive\b/.test(lower);
   const discordMatch = prompt.match(/discord(?:\s+channel)?\s+#?(\d{15,22})/i);
