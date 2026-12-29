@@ -5,8 +5,10 @@ export function renderDashboardHtml(): string {
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Vigil · Usage-Aware Watcher Agent for Fly.io Sprites</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%236d4aff'/%3E%3Cpath d='M10 10l8 17 8-17' fill='none' stroke='%23fff' stroke-width='4.5'/%3E%3C/svg%3E" />
   <style>
     :root {
+      color-scheme: dark;
       --bg: #0b0d12;
       --surface: #121620;
       --surface-2: #181d2b;
@@ -42,7 +44,7 @@ export function renderDashboardHtml(): string {
     }
     .brand { display: flex; align-items: center; gap: 12px; }
     .logo {
-      width: 36px; height: 36px; border-radius: 10px;
+      width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
       background: linear-gradient(135deg, var(--accent), #4f46e5);
       display: grid; place-items: center; font-weight: 800; font-size: 18px; color: #fff;
       box-shadow: 0 0 24px rgba(124, 92, 255, 0.35);
@@ -69,8 +71,8 @@ export function renderDashboardHtml(): string {
     }
     button:hover { background: #21283b; border-color: #3a4563; }
     button:active { transform: translateY(1px); }
-    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    button.primary:hover { background: #6d4aff; }
+    button.primary { background: #6d4aff; border-color: #6d4aff; color: #fff; }
+    button.primary:hover { background: #5f3bf2; }
     button.sm { padding: 4px 8px; font-size: 11.5px; border-radius: 6px; }
     button.danger { color: #fca5a5; border-color: rgba(239,68,68,0.35); }
     button.danger:hover { background: rgba(239,68,68,0.14); }
@@ -118,7 +120,7 @@ export function renderDashboardHtml(): string {
     .sim-bar input[type="range"] { width: 160px; accent-color: var(--accent); }
 
     /* Connectors strip */
-    .conn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 8px; }
+    .conn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 8px; }
     .conn-pill {
       background: var(--bg); border: 1px solid var(--border); border-radius: 9px;
       padding: 8px 10px; font-size: 12px;
@@ -354,6 +356,8 @@ fly sprites automations create vigil-tick --sprite &lt;your-sprite&gt; --cron "*
       // Usage & Quota Gates
       const pct = usage.effectiveUtilizationPct;
       $("meterFill").style.width = Math.min(100, pct) + "%";
+      // Scale the gradient to the whole track so colour reflects actual utilization
+      $("meterFill").style.backgroundSize = (pct > 0 ? 10000 / pct : 100) + "% 100%";
       $("simSlider").value = usage.policy.simulatedUsagePct;
       $("simVal").textContent = usage.policy.simulatedUsagePct + "% sim";
       $("clearCdBtn").style.display = usage.cooldowns.length > 0 ? "inline-block" : "none";

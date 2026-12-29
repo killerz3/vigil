@@ -269,8 +269,11 @@ export class LlmClient {
       // Deterministic fallback for local testing without an LLM connector
       const lines = params.diffSummary
         .split("\n")
-        .filter((l) => l.trim().length > 0);
-      const firstLine = lines[0]?.slice(0, 120) ?? "Content changed";
+        .filter(
+          (l) => l.trim() && !/^(Initial snapshot|[+-] (Added|Removed)) \(/.test(l)
+        );
+      const firstLine =
+        lines[0]?.replace(/^[+\-\s]+/, "").slice(0, 120) || "Content changed";
       return {
         shouldAlert: true,
         title: `${params.watchName}: ${firstLine}`,

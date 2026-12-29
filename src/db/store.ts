@@ -538,6 +538,15 @@ export class VigilStore {
       );
   }
 
+  completeQueuedForWatch(watchId: string): void {
+    this.db
+      .prepare(
+        `UPDATE queue SET status = 'done', updated_at = ?
+         WHERE watch_id = ? AND status IN ('pending', 'deferred_quota', 'deferred_cooldown')`
+      )
+      .run(nowIso(), watchId);
+  }
+
   // ---- Runs ----
 
   recordRun(run: Omit<RunRecord, "id">): RunRecord {
@@ -650,6 +659,17 @@ export class VigilStore {
       .prepare("UPDATE findings SET acknowledged = 1 WHERE id = ?")
       .run(id);
     return Number(res.changes) > 0;
+  }
+
+  setFindingBoxFile(
+    id: string,
+    box: { fileId?: string; fileName?: string; webUrl?: string }
+  ): void {
+    this.db
+      .prepare(
+        "UPDATE findings SET box_file_id = ?, box_file_name = ?, box_web_url = ? WHERE id = ?"
+      )
+      .run(box.fileId ?? null, box.fileName ?? null, box.webUrl ?? null, id);
   }
 
   // ---- Usage Ledger & Cooldowns ----

@@ -156,13 +156,9 @@ test("usage-aware priority gates defer low/normal watches and drain queue when q
   assert.equal(queued[0].status, "deferred_quota");
   assert.equal(queued[0].snapshotHash, "low_1");
 
-  // Drop usage back to 0% and mark queue item available now -> tick drains cached snapshot without refetching
+  // Drop usage back to 0% -> the very next tick drains the cached snapshot without refetching
   const fetchesBeforeDrain = fetcher.fetchCount;
   store.setUsagePolicy({ simulatedUsagePct: 0 });
-  store.updateQueueItem(queued[0].id, {
-    availableAt: new Date(0).toISOString(),
-  });
-
   const tick2 = await orchestrator.runTick();
   assert.equal(tick2.processedQueueItems, 1);
   assert.equal(tick2.alertsCreated, 1);
@@ -171,6 +167,16 @@ test("usage-aware priority gates defer low/normal watches and drain queue when q
     fetchesBeforeDrain,
     "should evaluate cached snapshot from queue without re-fetching"
   );
+  assert.equal(store.listQueue(false).length, 0);
+  const drained = store.listFindings().find((f) => f.watchId === lowWatch.id);
+  assert.equal(drained?.sourceUrl, "https://hnrss.org/frontpage");
+
+  // A manual run that succeeds supersedes a deferred snapshot (no duplicate alert later)
+  store.setUsagePolicy({ simulatedUsagePct: 75 });
+  await orchestrator.runWatchNow(lowWatch.id);
+  assert.equal(store.listQueue(false).length, 1);
+  store.setUsagePolicy({ simulatedUsagePct: 0 });
+  await orchestrator.runWatchNow(lowWatch.id);
   assert.equal(store.listQueue(false).length, 0);
 
   store.close();

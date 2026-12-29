@@ -132,12 +132,24 @@ export function computeLineDiff(
   return parts.join("\n\n") || "Content updated (structural/whitespace diff).";
 }
 
+/** Human-facing URL for a watch's source (used in findings). */
+export function sourceUrlFor(watch: Watch): string {
+  if (watch.sourceType === "github") {
+    const cfg = watch.sourceConfig as GitHubSourceConfig;
+    return `https://github.com/${cfg.repo.trim()}/${cfg.feed}`;
+  }
+  return (watch.sourceConfig as WebSourceConfig).url;
+}
+
 export class SourceFetcher {
   constructor(private readonly registry: ConnectorRegistry) {}
 
   async fetch(watch: Watch): Promise<FetchedSnapshot> {
     if (watch.sourceType === "github") {
-      return this.fetchGitHub(watch.sourceConfig as GitHubSourceConfig);
+      return this.fetchGitHub(
+        watch.sourceConfig as GitHubSourceConfig,
+        sourceUrlFor(watch)
+      );
     }
     if (watch.sourceType === "rss") {
       return this.fetchRss(watch.sourceConfig as RssSourceConfig);
@@ -149,7 +161,8 @@ export class SourceFetcher {
   }
 
   private async fetchGitHub(
-    cfg: GitHubSourceConfig
+    cfg: GitHubSourceConfig,
+    sourceUrl: string
   ): Promise<FetchedSnapshot> {
     const connector = await this.registry.resolve("github");
     const useGateway =
@@ -212,7 +225,7 @@ export class SourceFetcher {
     return {
       hash: sha256(text),
       text,
-      sourceUrl: `https://github.com/${repo}/${cfg.feed === "commits" ? "commits" : cfg.feed}`,
+      sourceUrl,
       viaConnector: useGateway,
     };
   }

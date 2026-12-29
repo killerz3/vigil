@@ -294,7 +294,12 @@ export function createHttpServer(orchestrator: VigilOrchestrator): http.Server {
             watch,
             finding
           );
-          return sendJson(res, boxRes.ok ? 200 : 400, { box: boxRes });
+          if (!boxRes.ok) {
+            return sendJson(res, 400, { error: boxRes.detail, box: boxRes });
+          }
+          orchestrator.store.setFindingBoxFile(findingId, boxRes);
+          broadcast({ event: "finding_archived", findingId });
+          return sendJson(res, 200, { box: boxRes });
         }
       }
 
